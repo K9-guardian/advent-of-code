@@ -1,0 +1,6 @@
+[submodule "2015/lib/earley"]
+	path = 2015/lib/earley
+	url = https://gist.github.com/9744d670b9f62c640c06c3ad5109252a.git
+[submodule "2015/lib/priority_queue"]
+	path = 2015/lib/priority_queue
+	url = https://gist.github.com/5b9471320ee3f9bc55f42be9cac03b33.git
