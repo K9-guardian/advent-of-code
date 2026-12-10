@@ -11,6 +11,14 @@ traceMsg s x = trace (s ++ ": " ++ show x) x
 natural :: Parser Int
 natural = read <$> many1 digit
 
+integer :: Parser Int
+integer = do
+  minusSign <- optionMaybe (char '-')
+  value <- natural
+  pure $ case minusSign of
+    Just _ -> negate value
+    Nothing -> value
+
 groupWith :: (Ord k) => (a -> a -> a) -> [(k, a)] -> [(k, a)]
 groupWith f = Map.toList . Map.fromListWith f
 

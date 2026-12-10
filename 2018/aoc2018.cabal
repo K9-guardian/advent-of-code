@@ -68,7 +68,7 @@ executable aoc2018
         Day_07,
         Day_08,
         Day_09,
-        -- Day_10,
+        Day_10,
         -- Day_11,
         -- Day_12,
         -- Day_13,
