@@ -20,7 +20,7 @@ StrictPick ← (
 
 EdgeFormsSquare ← (
   ⊸/-                        # push edge vector
-  ×1_¯1 ⇌                    # rotate edge vector 90 deg right
+  ⍜⊢¯ ⇌                      # rotate edge vector 90 deg right
   ≡⌞+                        # add edge vector to coords
   ⍣(/× (˜StrictPick Input))0 # check if results exist
 )
