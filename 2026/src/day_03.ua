@@ -27,7 +27,7 @@ EdgeFormsSquare ← (
 
 ⊚Input    # list of coordinates
 ⧅< 2      # n choose 2
-▽⊸≡(⊣ />) # filter for x0 < x1
+▽⊸≡(⊣ />) # filter x0 < x1
 ≡EdgeFormsSquare
 /+
 ## "Maximum execution time exceeded"
