@@ -1,9 +1,10 @@
 Input ← =@# ⊜∘ ⊸≠@\n &fras "input/d3.txt"
 
+# ? RowPair
 NumSquaresBetweenRows ← (
-  ⊃(/-)(/× ˜⊏ Input) # get column length and row intersect
-  ⊸⬚0↻               # shift row intersect by column length
-  /+ ×               # count candidates
+  ⊃(/-)(/× ˜⊏ Input) # ColumnLength RowCross ? RowPair
+  ⊸⬚0↻               # RowCrossShift RowCross ? ColumnLength RowCross
+  /+ ×               # NumIntersections ? RowCrossShift RowCross
 )
 
 ⇡⧻Input # [0..n]
@@ -18,11 +19,12 @@ StrictPick ← (
   ⊡
 )
 
+# ? ABCoordPair
 EdgeFormsSquare ← (
-  ⊸/-                        # push edge vector
-  ⍜⊢¯ ⇌                      # rotate edge vector 90 deg right
-  ≡⌞+                        # add edge vector to coords
-  ⍣(/× (˜StrictPick Input))0 # check if results exist
+  ⊸/-                        # Edge ABCoordPair ? ABCoordPair
+  ⍜⊢¯ ⇌                      # EdgeRot90 ? Edge
+  ≡⌞+                        # CDCoordPair ? EdgeRot90 ABCoordPair
+  ⍣(/× (˜StrictPick Input))0 # check if C and D exist
 )
 
 ⊚Input    # list of coordinates
