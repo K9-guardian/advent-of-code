@@ -7,8 +7,8 @@ OneHot ← (
 MinChars ← (
   ⊂ "?" # normalize with question mark
   ⧻◴
-  -1 # question mark is not printable
-  ↥1 # handle question mark string
+  -₁ # question mark is not printable
+  ↥₁ # handle question mark string
 )
 
 # PaddedBarcode ? Length Barcode
@@ -21,17 +21,17 @@ Pad ← (
 ValidInstrLength ← (
   ⟜Pad # Length PaddedBarcode ? Length Barcode 
   # reshape PaddedBarcode with (Length(PaddedBarcode)/Length)_Length_6
-  ⊸(˜⊂6 ⊃[÷ ⊙⧻|∘]) # ReshapeArray PaddedBarcode ? Length PaddedBarcode
-  ↯                # ReshapedBarcodes ? ReshapeArray PaddedBarcode
-  /×               # Intersections ? ReshapedBarcodes
-  /× >0 ≡/+        # check validity
+  ⊸(˜⊂ 6 ⊃[÷ ⊙⧻|∘]) # ReshapeArray PaddedBarcode ? Length PaddedBarcode
+  ↯                 # ReshapedBarcodes ? ReshapeArray PaddedBarcode
+  /×                # Intersections ? ReshapedBarcodes
+  /× >0 ≡/+         # check validity
 )
 
 # Length ? Barcode
 MinInstrLength ← (
   ⊸MinChars                 # MinChars Barcode ? Barcode
   ⊙≡OneHot                  # MinChars Barcode ? MinChars Barcode
-  ⍢(+1)(¬ ValidInstrLength) # Length Barcode ? MinChars Barcode
+  ⍢(+₁)(¬ ValidInstrLength) # Length Barcode ? MinChars Barcode
   ⊙◌                        # Length ? Length Barcode
 )
 

@@ -3,7 +3,7 @@ Input ← ↘¯1 &fras "input/d2.txt"
 PartOne ← (
   ⊂ "r"            # add starting position
   ⊗ "roygbv"       # convert to Z mod 6
-  ⧈(+1 ◿6 -1 /-) 2 # get individual distances traveled
+  ⧈(+₁ ◿₆ -₁ /-) 2 # get individual distances traveled
   /+               # get total distance
 )
 

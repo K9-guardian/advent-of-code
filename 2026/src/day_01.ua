@@ -3,7 +3,7 @@ Input ← ⊜⋕ ⊸≠@\n &fras "input/d1.txt"
 UniqueIds      ← ◴ Input
 UniqueIdCounts ← ⊕⧻ ⊸⊛ Input
 
-ThreeCommonIds! ← ⊏ ↙3 ^0UniqueIdCounts UniqueIds
+ThreeCommonIds! ← ⊏ ↙₃ ^0UniqueIdCounts UniqueIds
 
 ThreeMostCommonIds ← ThreeCommonIds!⍖
 /× ThreeMostCommonIds
