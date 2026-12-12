@@ -1,7 +1,7 @@
 Input ← ⊜□ ⊸≠@\n &fras "input/d4.txt"
 
 OneHot ← (
-  ↥ ⊃(= "roygbv"|=@?)
+  ↥ ⊃(= "roygbv")(=@?)
 )
 
 MinChars ← (
@@ -11,30 +11,32 @@ MinChars ← (
   ↥1 # handle question mark string
 )
 
-# PaddedBarcode ? Barcode Length
+# PaddedBarcode ? Length Barcode
 Pad ← (
-  # PadAmt = (Length(Barcode) mod Length) - Length
-  ⤚(˜- ⊸˜◿ ⊓(⧻)(∘)) # PadAmt Barcode ? Barcode Length
-  ⬚(OneHot @?)⌝↘    # PaddedBarcode ? PadAmt Barcode
+  ⊸(-⊃(∘)(◿ ⊙⧻))  # PadAmt Barcode ? Length Barcode
+  ⬚(OneHot @?)⌝↘ # PaddedBarcode ? PadAmt Barcode
 )
 
-# IsLengthEnough ? Barcode Length
+# IsLengthEnough ? Length Barcode
 ValidInstrLength ← (
-  ⤙Pad # Length PaddedBarcode ? Barcode Length
+  ⟜Pad # Length PaddedBarcode ? Length Barcode 
   # reshape PaddedBarcode with (Length(PaddedBarcode)/Length)_Length_6
-  ↯ ⊃(˜⊂6 ⊃[÷ ⊙⧻|∘])(⋅∘) # ReshapedBarcodes ? Length PaddedBarcode
-  /×                     # Intersections ? ReshapedBarcodes
-  /× >0 ≡/+              # check validity
+  ⊸(˜⊂6 ⊃[÷ ⊙⧻|∘]) # ReshapeArray PaddedBarcode ? Length PaddedBarcode
+  ↯                # ReshapedBarcodes ? ReshapeArray PaddedBarcode
+  /×               # Intersections ? ReshapedBarcodes
+  /× >0 ≡/+        # check validity
 )
 
 # Length ? Barcode
 MinInstrLength ← (
-  ⊸MinChars
-  ⊙≡OneHot
-  ⍢(+1)(¬ ˜ValidInstrLength)
-  ⊙◌
+  ⊸MinChars                 # MinChars Barcode ? Barcode
+  ⊙≡OneHot                  # MinChars Barcode ? MinChars Barcode
+  ⍢(+1)(¬ ValidInstrLength) # Length Barcode ? MinChars Barcode
+  ⊙◌                        # Length ? Length Barcode
 )
 
 /+ ≡◇MinInstrLength Input
+## 7984
 
 MinInstrLength /◇⊂ Input
+## 1999
