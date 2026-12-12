@@ -13,7 +13,7 @@ MinChars ← (
 
 # PaddedBarcode ? Length Barcode
 Pad ← (
-  ⊸(-⊃(∘)(◿ ⊙⧻))  # PadAmt Barcode ? Length Barcode
+  ⊸(-⊃(∘)(◿ ⊙⧻)) # PadAmt Barcode ? Length Barcode
   ⬚(OneHot @?)⌝↘ # PaddedBarcode ? PadAmt Barcode
 )
 
