@@ -7,11 +7,11 @@ Replace‼ ← (
 Neighbors ← (
   # hardcoding because im lazy
   ⊃[+₆×₁₀|×₈|+₉×₁₀|°⊥₁₀⊥₈|⌊÷₁₀|×₉|⌊÷₃|Replace‼0 5|Replace‼1 9]
-  ▽⊸<₁₀₀₀₀
+  ⍜▽(⋅0) ⊸>₉₉₉₉ # replace with 0 to avoid boxing
 )
 
-/+ ⍥₃(◴♭ /◇⊂ ⍚Neighbors) [0]
-## 29224 
+/+ ⍥₃(◴♭ ≡Neighbors) 0
+## 29224
 
-/+ ⍥(⍆◴♭ /◇⊂ ⍚Neighbors) ∞ [0] # sort for fixed point
-## 38184659 
+/+ ⍥(⍆◴♭ ≡Neighbors) ∞ 0 # sort for fixed point
+## 38184659
