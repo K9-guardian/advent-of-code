@@ -1,7 +1,7 @@
 Replace‼ ← (
   # base converts 0 to [] so we need some handling
   # return ^1 if 0, otherwise replace digits
-  ⨬(⋅^1|⍜⊥₁₀(↥⊸(×^1=^0))) ⊸≠0
+  ⨬(⋅^1|⍜⊥₁₀(↥⊸(×^1=^0))) ⊸≠₀
 )
 
 Neighbors ← (
