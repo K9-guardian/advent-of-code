@@ -1,8 +1,4 @@
-Replace‼ ← (
-  # base converts 0 to [] so we need some handling
-  # return ^1 if 0, otherwise replace digits
-  ⨬(⋅^1|⍜⊥₁₀(↥⊸(×^1=^0))) ⊸≠₀
-)
+Replace‼ ← ⍜°⋕(⍜▽(⋅(+@0^1)) ⊸=(+@0^0))
 
 Neighbors ← (
   # hardcoding because im lazy
