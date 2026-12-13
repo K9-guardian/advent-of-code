@@ -1,6 +1,6 @@
 Input ← ⊜□ ⊸≠@\n &fras "input/d4.txt"
 
-Equiv ← ↥ ⊃(=)(↥ ∩(=@?))
+Equiv ← ↥ ⊃(=|↥ ∩(=@?))
 
 # ? Barcode
 MinLen ← (
@@ -13,8 +13,8 @@ MinLen ← (
 # PaddedBarcode ? Len Barcode
 Pad ← (
   # PadAmt = (Len(Barcode) mod Len) - Len
-  ⊸(-⊃(∘)(◿ ⊙⧻)) # PadAmt Barcode ? Len Barcode
-  ⬚@?⌝↘          # pad barcode with question marks
+  ⊸(-⊃(∘|◿ ⊙⧻)) # PadAmt Barcode ? Len Barcode
+  ⬚@?⌝↘         # pad barcode with question marks
 )
 
 # ? Len Barcode

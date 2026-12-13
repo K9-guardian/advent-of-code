@@ -2,9 +2,9 @@ Input ← =@# ⊜∘ ⊸≠@\n &fras "input/d3.txt"
 
 # ? RowPair
 NumSquaresBetweenRows ← (
-  ⊃(/-)(/× ˜⊏ Input) # ColumnLength RowCross ? RowPair
-  ⊸⬚0↻               # RowCrossShift RowCross ? ColumnLength RowCross
-  /+ ×               # NumIntersections ? RowCrossShift RowCross
+  ⊃(/-|/× ˜⊏ Input) # ColumnLength RowCross ? RowPair
+  ⊸⬚0↻              # RowCrossShift RowCross ? ColumnLength RowCross
+  /+ ×              # NumIntersections ? RowCrossShift RowCross
 )
 
 ⇡⧻Input # [0..n]
