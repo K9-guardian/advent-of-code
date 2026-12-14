@@ -1,4 +1,3 @@
-# Experimental!
 Input ← ⊜□ ⊸≠@\n &fras "input/d6.txt"
 
 # Input ← {
@@ -9,36 +8,34 @@ Input ← ⊜□ ⊸≠@\n &fras "input/d6.txt"
 #   "9-2,4"
 #   "3-1"
 #   "8-3"
-#   "2-10"
-#   "10-2,17,11"
-#   "11-5,18,12"
-#   "12-7,19,16"
-#   "13-3,21,14"
-#   "14-8,22,15"
-#   "15-7,23,16"
-#   "16-12,24,20"
-#   "25-24,20"
+#   # "2-10"
+#   # "10-2,17,11"
+#   # "11-5,18,12"
+#   # "12-7,19,16"
+#   # "13-3,21,14"
+#   # "14-8,22,15"
+#   # "15-7,23,16"
+#   # "16-12,24,20"
+#   # "25-24,20"
 # }
 
 # ? InstrManualLine
 Edges ← (
-  ∩°□ °⊟ ⊜□ ⊸≠@-   # StrA StrBs ?
-  ⟜⊂ ⊓(⋕)(⊜⋕ ⊸≠@,) # A Bs ?
-  ◴⊂ ⊸≡⇌ ≡⌞⊂       # Edges ?
+  ∩°□ °⊟ ⊜□ ⊸≠@- # StrA StrBs ?
+  ⊓(⋕)(⊜⋕ ⊸≠@,)  # A Bs ?
+  ⊂ ⊸≡⇌ ≡⌞⊂      # Edges ?
 )
 
-Grid ← °⊚ /◇⊂ ⍚Edges Input
-# extra dedup not needed for real input but i cba for test
-Grid  ← °⊚ ◴ /◇⊂ ⍚Edges Input
+# Convert 2026 -> 1681 for adjacency matrix
+Grid  ← °⊚ ⍜(♭)(⍜▽(⋅1681) ⊸(=₂₀₂₆)) /◇⊂ ⍚Edges Input
 Nodes ← ◴♭⊚ Grid
 
-Neighbors ← ⊚ ˜⊡Grid
-
 # ? Grid
-RemoveOuterEdges ← ×⊸⍉ ⍜▽×₀ ⊸(<₄ ≡/+) # clear edges with <4 connections
+# clear edges with <4 connections
+RemoveOuterEdges ← ×⊸⍉ ⍜▽↧₀ ⊸(<₄ ≡/+)
 
-⊢⊚ ≡/↥ ⍢(RemoveOuterEdges|>₁ /+♭) Grid
-## "Maximum execution time exceeded"
+# ˜⊗4 ≡/+ ⍢(RemoveOuterEdges|>₂₈ /+♭) Grid
+##
 
 # Our input is a 41x41 grid of points.
 # We're given the coordinates for 1,2,3, but this grid is shifted/flipped/rotated.
@@ -49,6 +46,12 @@ RemoveOuterEdges ← ×⊸⍉ ⍜▽×₀ ⊸(<₄ ≡/+) # clear edges with <4 
 # From there, we can figure out the 8 options for 1,2,3,2026 with flip/rot around 20,20.
 # If we have found the correct flip/rotation, then 1,2,3 in our fixed representation should have the same distance to 1,2,3 in our real coordinates.
 # This should uniquely give us our shift, and then we get 2026 by applying the shift!
+
+Corners ← ▽⊸(≠0) ⊚ <₃ ≡/+ Grid
+Corners
+# ⊚ ⊡ 178 Grid
+
+# Neighbors ← ⊚ ˜⊡Grid
 
 # D₁ ← -₁ ⧻⊢path(Neighbors|=) 2026 1
 # D₂ ← -₁ ⧻⊢path(Neighbors|=) 2026 2
