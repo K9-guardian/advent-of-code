@@ -27,9 +27,9 @@ ValidInstrLen ← (
 
 # Len ? Barcode
 MinInstrLen ← (
-  ⊸MinLen                # MinLen Barcode ? Barcode
-  ⍢(+₁)(¬ ValidInstrLen) # Len Barcode ? MinLen Barcode
-  ⊙◌                     # Len ? Len Barcode
+  ⊸MinLen              # MinLen Barcode ? Barcode
+  ⍢(+₁|¬ValidInstrLen) # Len Barcode ? MinLen Barcode
+  ⊙◌                   # Len ? Len Barcode
 )
 
 /+ ≡◇MinInstrLen Input

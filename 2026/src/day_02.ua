@@ -1,16 +1,16 @@
 Input ← ↘¯1 &fras "input/d2.txt"
 
-PartOne ← (
+Part₁ ← (
   ⊂ "r"           # add starting position
   ⊗ "roygbv"      # convert to Z mod 6
   ⧈₂(+₁ ◿₆ -₁ /-) # get distances traveled
   /+              # get total distance
 )
 
-PartOne Input
+Part₁ Input
 ## 3228
 
 Input
 ⊏⍖ ⊸⊗ "oygbvr" # order by furthest distance traveled
-PartOne
+Part₁
 ## 5443
