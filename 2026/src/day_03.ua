@@ -23,7 +23,7 @@ StrictPick ← (
 EdgeFormsSquare ← (
   ⊸/-                        # Edge ABCoordPair ? ABCoordPair
   ⍜⊢¯ ⇌                      # EdgeRot90 ? Edge
-  ≡⌞+                        # CDCoordPair ? EdgeRot90 ABCoordPair
+  ⧋+                         # CDCoordPair ? EdgeRot90 ABCoordPair
   ⍣(/× (˜StrictPick Input))0 # check if C and D exist
 )
 
