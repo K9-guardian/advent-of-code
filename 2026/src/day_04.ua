@@ -1,7 +1,5 @@
 Input ← ⊜□ ⊸≠@\n &fras "input/d4.txt"
 
-Equiv ← ↥ ⊃(=|↥ ∩(=@?))
-
 # ? Barcode
 MinLen ← (
   ⊂ "?" # normalize with question mark
@@ -20,8 +18,8 @@ Pad ← (
 # ? Len Barcode
 ValidInstrLen ← (
   # reshape PaddedBarcode with (Len(PaddedBarcode)/Len)_Len
-  ↯ ⊂∞ ⟜Pad          # ReshapedBarcodes ? Len Barcode 
-  /↧ ≡(/↧/Equiv) ⧈₂∘ # check validity
+  ↯ ⊂∞ ⟜Pad         # ReshapedBarcodes ? Len Barcode 
+  /↧≡(≍⊸↻₁ ▽⊸≠@?) ⍉ # check validity
 )
 
 # Len ? Barcode
@@ -32,7 +30,7 @@ MinInstrLen ← (
 )
 
 /+ ≡◇MinInstrLen Input
-## 7686
+## 7984
 
 MinInstrLen /◇⊂ Input
-## 1999
+## "Maximum execution time exceeded"
