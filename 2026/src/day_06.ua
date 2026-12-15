@@ -64,7 +64,7 @@ Lattice ← ⌝⊸⊡ 20_20 Center ∧FillPerimeter ⇡20 Diagonals Lattice₀
 
 Lights ← [47_30 29_59 56_35]
 
-⊂ ⊸≡(≡⇌) ⍥₄(⊸(⇌⍉)) Lattice       # construct all flips/rotations
+⊂ ⊸≡⍉ ⍥₄(⊸(⇌⍉)) Lattice          # construct all flips/rotations
 ⊸≡(≡(⊢⊚) ⊃[=₁|=₂|=₃])            # find coords for 1,2,3
 ⊢ ∩⌞⊡ ⊸(⊢⊚≡(≍⊸↻₁)) ≡⌞(˜-) Lights # find correct shift
 + ⊙(⊢⊚=₁₆₈₁)                     # find coordinate for 2026
