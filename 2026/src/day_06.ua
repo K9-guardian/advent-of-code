@@ -1,24 +1,5 @@
 Input ← ⊜□ ⊸≠@\n &fras "input/d6.txt"
 
-# Input ← {
-#   "7-8"
-#   "6-9,8"
-#   "1-4,6"
-#   "5-7,6,2"
-#   "9-2,4"
-#   "3-1"
-#   "8-3"
-#   # "2-10"
-#   # "10-2,17,11"
-#   # "11-5,18,12"
-#   # "12-7,19,16"
-#   # "13-3,21,14"
-#   # "14-8,22,15"
-#   # "15-7,23,16"
-#   # "16-12,24,20"
-#   # "25-24,20"
-# }
-
 # ? InstrManualLine
 Edges ← (
   ∩°□ °⊟ ⊜□ ⊸≠@- # StrA StrBs ?
@@ -27,15 +8,16 @@ Edges ← (
 )
 
 # Convert 2026 -> 1681 for adjacency matrix
-Grid  ← °⊚ ⍜(♭)(⍜▽(⋅1681) ⊸(=₂₀₂₆)) /◇⊂ ⍚Edges Input
-Nodes ← ◴♭⊚ Grid
+Graph ← °⊚ ⍜(♭)(⍜▽(⋅1681) ⊸(=₂₀₂₆)) /◇⊂ ⍚Edges Input
+Nodes ← ◴♭⊚ Graph
 
-# ? Grid
+# Graph ? Graph
 # clear edges with <4 connections
 RemoveOuterEdges ← ×⊸⍉ ⍜▽↧₀ ⊸(<₄ ≡/+)
 
-# ˜⊗4 ≡/+ ⍢(RemoveOuterEdges|>₂₈ /+♭) Grid
-##
+Center ← ˜⊗4 ≡/+ ⍥₁₉RemoveOuterEdges Graph
+Center
+## 827
 
 # Our input is a 41x41 grid of points.
 # We're given the coordinates for 1,2,3, but this grid is shifted/flipped/rotated.
@@ -44,15 +26,43 @@ RemoveOuterEdges ← ×⊸⍉ ⍜▽↧₀ ⊸(<₄ ≡/+)
 # Let's say we start this process, and fix the four corners at 0,0 40,0 0,40 40,40.
 # We should be able to determine coords for 1,2,3,2026 in this fixed representation.
 # From there, we can figure out the 8 options for 1,2,3,2026 with flip/rot around 20,20.
-# If we have found the correct flip/rotation, then 1,2,3 in our fixed representation should have the same distance to 1,2,3 in our real coordinates.
+# If we have found the correct orientation, then 1,2,3 in our representation should have
+# the same distance to 1,2,3 in the real coordinates.
 # This should uniquely give us our shift, and then we get 2026 by applying the shift!
 
-Corners ← ▽⊸(≠0) ⊚ <₃ ≡/+ Grid
-Corners
-# ⊚ ⊡ 178 Grid
+Path ← ⊢path(⊚˜⊡ Graph|=)
 
-# Neighbors ← ⊚ ˜⊡Grid
+Lattice₀ ← (
+  ▽⊸(≠0) ⊚ <₃ ≡/+ Graph # Corners ?
+  ▽=₄₁ ⊸≡(⧻Path °⊟) ⧅₂< # OuterEdges ?
+  # tuples gives us a guaranteed ordering for edges
+  ⬚0⌝⊡ [0_0 40_0 40_40 0_40] ◴ ⊂₃ ⊙◌ °⊟₄
+)
+Corners ← ≡⌟⊡ [0_0 40_0 40_40 0_40] Lattice₀
 
-# D₁ ← -₁ ⧻⊢path(Neighbors|=) 2026 1
-# D₂ ← -₁ ⧻⊢path(Neighbors|=) 2026 2
-# D₃ ← -₁ ⧻⊢path(Neighbors|=) 2026 3
+# ? Node Graph
+Inset ← ⊢▽⤚≠ ▽⊸∊ °⊟ ≡⌟(⊚⊡) ⊃(⊚⊡|⋅∘|⊙◌)
+
+Diagonals ← (
+  ⍥₂₀(⤚⊃(≡⌟Inset|⋅RemoveOuterEdges)) Corners Graph
+)
+
+# CoordAToCoordB ? CoordA CoordB
+Range ← ≡⌟+ ≡⌟× ⇡₀ ⊃(/↥⌵-|±-|∘)
+
+# ? Index Corners Lattice
+FillPerimeter ← (
+  ⊏[0_0 1_0 1_1 0_1] ⊟ ⟜(+₄₀¯)      # create coords
+  ∩(⧈₂∘ ˜⊂⊸⊢)                       # create cycle
+  ∧(|3 ∧(|3 ⌝⊸⊡) ⊓(Range|Path) ∩°⊟) # fill lattice
+)
+
+Lattice ← ⌝⊸⊡ 20_20 Center ∧FillPerimeter ⇡20 Diagonals Lattice₀
+
+Lights ← [47_30 29_59 56_35]
+
+⊂ ⊸≡(≡⇌) ⍥₄(⊸(⇌⍉)) Lattice       # construct all flips/rotations
+⊸≡(≡(⊢⊚) ⊃[=₁|=₂|=₃])            # find coords for 1,2,3
+⊢ ∩⌞⊡ ⊸(⊢⊚≡(≍⊸↻₁)) ≡⌞(˜-) Lights # find correct shift
++ ⊙(⊢⊚=₁₆₈₁)                     # find coordinate for 2026
+## "Maximum execution time exceeded"
