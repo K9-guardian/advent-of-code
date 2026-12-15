@@ -20,7 +20,7 @@ Pad ← (
 # ? Len Barcode
 ValidInstrLen ← (
   # reshape PaddedBarcode with (Len(PaddedBarcode)/Len)_Len
-  ↯ ⊂∞ ⟜Pad # ReshapedBarcodes ? Len Barcode 
+  ↯ ⊂∞ ⟜Pad          # ReshapedBarcodes ? Len Barcode 
   /↧ ≡(/↧/Equiv) ⧈₂∘ # check validity
 )
 
