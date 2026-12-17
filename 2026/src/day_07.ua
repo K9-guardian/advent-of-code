@@ -1,4 +1,3 @@
-# Experimental!
 # Input ← ⊜□⊸≠@\n &fras "input/d7.txt"
 
 Input ← {
@@ -45,8 +44,8 @@ InstrToNodes ← ⍣(
 
 Nodes     ← ◴ /◇⊂ ⍚InstrToNodes Instrs
 Indices   ← ⇡₁ ⧻Nodes
-NodeToIdx ← map Nodes Indices
-IdxToNode ← map Indices Nodes
+NodeToIdx ← insert "root" 0 map Nodes Indices
+IdxToNode ← insert 0 "root" map Indices Nodes
 
 # Edges ? Instr
 InstrToIndices ← /◇⊂ ⍚(˜get NodeToIdx) InstrToNodes
@@ -58,44 +57,15 @@ InstrToEdges ← ⍣(
 
 Edges ← /◇⊂ ⍚InstrToEdges Instrs
 Graph ← ⌝↘ /˜- ⊸△ °⊚Edges
-Roots ← ⊚⊢Graph
+# Roots ← ⊚⊢Graph
 
-# ? Graph Roots
-TopSort ← ⍢(
-  ?
-  ⊙°⊂ # G N S ? G NS
-  ?
-  ◡˜(⊚⊡) # Ms G N ? G N
-  ?
-  ⊸₂∪≡⌟⊟ # Add N to each M
-  ?
-  ⊙⊙⊃(⋅∘|⊙◌) # Ms G S N ? Ms G N S
-  ?
-  ∧(|3.2
-    ⟜⇌ # Ms MsR ? Ms
-    # remove N->M edge from G
-    ⊙⍜⊡(⋅0) # Ms G ? Ms MsR G0
-    ?
-    # check if we have incoming edges X->M
-    >₀⧻ ? ⤚(⊚⊡) ? ⊙⊸⍉ ? ⊢ # Len(Is)B M G ? Ms G
-    ?
-    # Append M to S if Len(Is) == 0
-    ⨬(⊃(⋅⊙◌|˜⊂ ⊙⋅∘)|⋅⊙∘) # G S ? Len(Is)B M G S
-  )
-  ?
-| >₀ ⧻◌)
+# Set indeg to -1 for unreachable nodes
+InDeg ← ⍜↘₁(⨬∘¯1 ⊸=₀) /+ Graph
 
-# ˜get IdxToNode TopSort Graph Roots
-◡TopSort Graph Roots
-
-# Graph Roots
-# TopSort
-# TopSort
-# TopSort
-# TopSort
-# TopSort
-# TopSort
-# TopSort
-
-# get [1 5 9 2 4 3 8] IdxToNode
-# get "SHOVEL" NodeToIdx
+TopSort ← /◇⊂ ⍢(
+  ⟜(⊚=₀)              # find n with indeg == 0
+  ⊙⟜(/◇⊂ ⍚⊚ ˜⊏ Graph) # find all m with edges n->m
+  ⬚0˜- ⊙(°⊚ ⤚⊂)       # dec indeg of all n and m
+  ⊙□                  # box output for loop
+| >₀⧻⊚=₀              # loop while we have nodes to visit
+)
