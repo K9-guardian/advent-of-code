@@ -1,87 +1,81 @@
-Input ← ⊜□⊸≠@\n &fras "input/d7.txt"
+Input₀ ← &fras "input/d7.txt"
+
+$ A is at 10606,13707
+$ B is +17,-161 from A
+$ C is -91,+60 from D
+$ E is at 10379,13888
+$ G is +0,-0 from H
+$ SHOVEL is between F and C
+$ F is at 9960,13817
+$ D is between E and B
+Input₀ ←
+
+Input ← ⊜□⊸≠@\n Input₀
+
+Nodes ← ⊂{"root"} ◴ /◇⊂ regex "[A-Z]+" Input₀
+# Nodes     ← {"root" "A" "B" "C" "D" "E" "F" "G" "H" "SHOVEL"}
+Indices   ← °△△ Nodes
+NodeToIdx ← map Nodes Indices
+IdxToNode ← map Indices Nodes
 
 ┌─╴Action
-  |At {XY}
-  |From {XY From}
+  |From {XY Node} # At can be thought of as From XY 0
   |Between {NodeA NodeB}
+  |Beyond {NodeA NodeB} # NodeB + (NodeB - NodeA)
 └─╴
 
 ~Instr {Node Action}
 
 ParseInstr ← ⍣(
-  Instr ⊙(Action.At ⊟∩⋕) °$"_ is at _,_"
-| Instr ⊙(Action.From ⊟∩⋕) °$"_ is _,_ from _"
-| Instr ⊙(Action.Between) °$"_ is between _ and _"
+  °$"_ is at _,_" # Node X Y ?
+  ¤ Instr (˜get NodeToIdx) ⊙(Action.From ⊙0 ⊟∩⋕)
+| °$"_ is _,_ from _" # Node X Y NodeF ?
+  ⊙(⊟∩⋕)              # _ XY _ ? _ X Y _
+  ◡⊃(⋅⋅∘|¯⋅⊙◌|⊙⋅◌)    # NodeF -XY Node Node XY NodeF ?
+  ⊟ ∩(Instr (˜get NodeToIdx) ⊙(Action.From ⊙(˜get NodeToIdx)))
+| °$"_ is between _ and _"         # Node NodeA NodeB
+  ◡(∩₆°□ °⊟₆ ⍜(⊏ 0_1)⇌ ˙⊂ ⇌⊟₃ ∩₃□) # NodeA NodeB Node NodeB NodeA Node Node NodeA NodeB ?
+  ⊓(∩(Instr ⊙Action.Beyond ∩₃(˜get NodeToIdx))
+  | Instr ⊙Action.Between ∩₃(˜get NodeToIdx)
+  )
+  ⊟₃
 )
 
-# Can't use a map here since we have duplicate keys
-Instrs₀ ← ⍚ParseInstr Input
+Instrs₀ ← /◇⊂ ⍚(ParseInstr) Input
 
-# I want to filter Instrs₀ to remove useless instructions.
-# We only care about instructions for nodes we can access.
-# From inspection, per node, there's only one instruction we need.
+Instrs ← ∧(
+  ⊃(Instr.Node)(Instr.Action) # Node Action ?
+  ⊙⊃(⋅∘|⊙◌)                   # Node Map Action ? Node Action Map
+  ⍜(°□ ⬚(□{})get)(⊂ ⊙□)       # insert Action
+) Instrs₀ []
 
-Reachable₀ ← ◴ ⍚Instr.Node Instrs₀
+XYs₀ ← °⊸⊢ 0_0 ≡(⋅[NaN NaN]) Indices
 
-# Nodes ? Instr
-ActionToNodes ← ⍣(
-  {} ◌ °Action.At     # Node ?
-| ¤□ ◌ °Action.From   # NodesAB ?
-| ⊟∩□ °Action.Between # NodesABC ?
+# XY ? Action XYs
+ActionToXY ← (
+  ⍣(°Action.From    # XY Node ?
+    ⊙⊡              # _ XY ? _ Node XYs
+    +               # XY ? XY0 XY1
+  | °Action.Between # NodeA NodeB ?
+    ∩⌟⊡             # XYa XYb ? NodeA NodeB XYs
+    ÷2 +            # average
+  | °Action.Beyond  # NodeA NodeB ?
+    ∩⌟⊡             # XYa XYb ? NodeA NodeB XYs
+    + ⊸-            # XYb+(XYb-XYa) ? XYa XYb
+  )
 )
 
-Instrs ← ⊙◌ ⍥(
-  ▽ ⤚≡⌟◇(/× ˜∊ ActionToNodes Instr.Action)
-  ⊙◴ ⟜⍚Instr.Node
-) ∞ Instrs₀ Reachable₀
-
-Nodes     ← ⍚Instr.Node Instrs
-Indices   ← ⇡₁ ⧻Nodes
-NodeToIdx ← map Nodes Indices
-IdxToNode ← map Indices Nodes
-
-NodeToInstr ← map ⍚⊃(Instr.Node)(Instr.Action) Instrs
-
-# Edges ? Instr
-InstrToEdges ← (
-  ⊃(ActionToNodes Instr.Action)(Instr.Node)
-  ⨬∘[0] ⊸≍[] ∩(˜get NodeToIdx)
-  ≡⌟(⊂)
+# XYs ? Node Actions XYs
+Fold ← (
+  ⊙(⊸≡⌟◇ActionToXY) # _ XYs XYs ? _ Actions XYs
+  ⊙/↧               # _ XY _ ? _ XYs _
+  ⌝⊸⊡               # XYs ? Node XY XYs
 )
 
-Edges ← /◇⊂ ⍚InstrToEdges Instrs
-Graph ← °⊚Edges
+XYs ← ⍥(
+  ⊚ ⊸≡(≍[NaN NaN]) # Nodes XYs ? XYs
+  ⟜(˜get Instrs)   # Nodes Instrs _ ? Nodes _
+  ∧◇Fold           # XYs ? Nodes Instrs XYs
+) ∞ XYs₀
 
-InDeg ← /+ Graph
-
-TopSort ← /◇⊂ ⍢(
-  ⟜(⊚=₀)                # find n with indeg == 0
-  ⊙⟜(/◇⊂ ⍚⊚ ˜⬚0⊏ Graph) # find all m with edges n->m
-  ⬚0˜- ⊙(°⊚ ⤚⊂)         # dec indeg of all n and m
-  ⊙□                    # box output for loop
-| /↥=₀                  # loop while we have nodes to visit
-)
-
-XYs₀ ← ≡⋅[∞ ∞] °⊚ Indices
-
-# XYs ? Action Node XYs₀
-Fold ← ⍣(
-  °Action.At
-  ⊃(⋅∘|⊙◌) # Node XY ? XY Node
-  ⌝⊸⊡
-| °Action.From
-  ⊃(⋅⋅∘|⊙⋅◌|⋅⊙◌)            # Node XY From ? XY From Node
-  ⊙(+ ⊙⊸(⊡ ˜get NodeToIdx)) # Node XYf XYs ? Node XY From XYs
-  ⌝⊸⊡
-| °Action.Between
-  ⊃(⋅⋅∘|⊙⋅◌|⋅⊙◌)                 # Node NodeA NodeB ? NodeA NodeB Node
-  ⊙(÷₂ + ⊸∩⌟⊡ ∩(˜get NodeToIdx)) # Node aXYb XYs ? Node NodeA NodeB XYs
-  ⌝⊸⊡
-)
-
-XYs₀
-TopSort InDeg
-↘₁ # remove root node
-∧(Fold °□ ˜get NodeToInstr ⊸˜get IdxToNode)
-⊡ (get "SHOVEL" NodeToIdx)
-## [19621 15815]
+⊡ get "SHOVEL" NodeToIdx XYs
