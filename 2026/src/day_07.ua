@@ -17,130 +17,133 @@ Indices   ← °△△ Nodes
 NodeToIdx ← map Nodes Indices
 IdxToNode ← map Indices Nodes
 
-┌─╴Action
-  |From {XY Node} # At can be thought of as From XY 0
-  |Between {NodeA NodeB}
-  |Beyond {NodeA NodeB} # NodeB + (NodeB - NodeA)
+# Unfortunately will need to pad Between and Beyond but a small price to pay to avoid boxing. With this padding though it's straightforward to modify all nodes.
+┌─╴Instr
+  |From [Node From Pad X Y] # From=0,0 for At
+  |Between [Node NodeA NodeB Pad Pad]
+  |Beyond [Node NodeA NodeB Pad Pad] # Node = NodeB+(NodeB-NodeA)
 └─╴
 
-~Instr {Node Action}
-
-ParseInstr ← ⍣(
-  °$"_ is at _,_" # Node X Y ?
-  ¤ Instr (˜get NodeToIdx) ⊙(Action.From ⊙0 ⊟∩⋕)
-| °$"_ is _,_ from _" # Node X Y NodeF ?
-  ⊙(⊟∩⋕)              # _ XY _ ? _ X Y _
-  ◡⊃(⋅⋅∘|¯⋅⊙◌|⊙⋅◌)    # NodeF -XY Node Node XY NodeF ?
-  ⊟ ∩(Instr (˜get NodeToIdx) ⊙(Action.From ⊙(˜get NodeToIdx)))
-| °$"_ is between _ and _"         # Node NodeA NodeB
-  ◡(∩₆°□ °⊟₆ ⍜(⊏ 0_1)⇌ ˙⊂ ⇌⊟₃ ∩₃□) # NodeA NodeB Node NodeB NodeA Node Node NodeA NodeB ?
-  ⊓(∩(Instr ⊙Action.Beyond ∩₃(˜get NodeToIdx))
-  | Instr ⊙Action.Between ∩₃(˜get NodeToIdx)
-  )
-  ⊟₃
+# Instr ?
+ParseInstruction ← ⍣(
+  °$"_ is at _,_"
+  Instr.From (˜get NodeToIdx) ⊙(0 NaN ∩⋕)
+| °$"_ is _,_ from _"
+  ⊙⊙⊙⊙NaN
+  ⊙⊙⊙(˜get NodeToIdx)
+  ⊙∩⋕
+  (˜get NodeToIdx)
+  °⊟₅ ⊏ 0_3_4_1_2 ⊟₅
+  Instr.From
+| °$"_ is between _ and _"
+  Instr.Between ∩₃(˜get NodeToIdx) ⊙⊙⊙∩NaN
 )
 
-Instrs₀ ← /◇⊂ ⍚(ParseInstr) Input
+Instrs₀ ← ≡◇ParseInstruction Input
 
-# For part 2, we have to recognize that many of these nodes are "entangled".
-# Let's say we have
-# A is 5,10 away from B
-# C is 5,10 away from B
-# Without knowing B, we can deduce A and C must be at the same location!
-# We also want to handle negatives here. For example
-# A is 5,10 away from B
-# B is -5,-10 away from C
-# A and C once again must be at the same location!
-# This also applies to between instructions. Consider
-# A is between B and C
-# D is between B and C
-# Without knowing B and C, we can deduce that A and D must be at the same location!
-# For between instructions, this behavior also applies to the endpoint nodes.
-# Once we know 2 nodes are entangled, this can actually lead to discovering more entangled nodes!
-# Consider
-# A is 5,10 away from B
-# C is -5,-10 away from D
-# B is between E and F
-# D is between E and F
-# Here, B and D are entangled, which by consequence means A and C are entangled!
-# Thus, finding entangled nodes will be a fixed point from these initial steps.
-# Once we have discovered the entangled nodes, the simplest resolution is to clamp to one.
+# We want to add "reversed" From instructions.
+# A is +5,+10 from B -> B is -5,-10 from A
+Instrs₁ ← (
+  ▽ ⊸(= (⊗ Instr.Variants □"From") ⊢⍉) Instrs₀ # filter From instrs
+  ▽ ⊸(≠₀ ⊡₂⍉)                                  # remove At instrs (from = 0)
+  ⍜⍉(⍜(⊏ 4_5)¯ ⊏ 0_2_1_3_4_5)                  # reversify
+  ⊂ Instrs₀
+)
 
+# Now we need to search for "entangled" nodes.
+# ? Instrs
 EntangledFrom ← (
-  ▽ ⊸≡(⍣(1◌◌ °Action.From|0) Instr.Action) Instrs₀   # get from
-  ≡(⊟₄ ⊙°⊟ ⊃(Instr.Node)(°Action.From Instr.Action)) # get nodes
-  ⊂ ⊸≡(⍜(⊏ 1_2)¯ ⊏ 3_1_2_0)                          # append "reverse"
-  ▽ ⊸≡(=₃/+↘₁/=) ⧅< 2                                # hopefully 2 is enough...
-  ≡(/⊂ ≡⊢)
+  ▽ ⊸(= (⊗ Instr.Variants □"From") ⊢⍉) # filter From instrs
+  ▽ ⊸(≠₀ ⊡₂ ⍉)                         # remove At instrs (from = 0)
+  ▽ ⊸≡(=₅/+/=) ⧅< 2                    # equiv pairs of instructions
+  ≡(/⊂ ≡⌞▽ ⊸/≠)                        # get entangled nodes
 )
 
+# ? Instrs
 EntangledBetween ← (
-  ▽ ⊸≡(⍣(1◌◌ °Action.Between|0) Instr.Action) Instrs₀ # get between
-  ≡(⊟₃ ⊃(Instr.Node)(°Action.Between Instr.Action))   # get nodes
-  ▽ ⊸≡(=₂/+/=) ⧅< 2                                   # hopefully 2 is enough...
-  ≡(/⊂ ≡⌞▽ ⊸/≠)
+  ▽ ⊸(= (⊗ Instr.Variants □"Between") ⊢⍉) # filter Between instrs
+  ▽ ⊸≡(=₅/+/=) ⧅< 2                       # equiv pairs of instructions
+  ≡(/⊂ ≡⌞▽ ⊸/≠)                           # get entangled nodes
 )
 
-Entangled ← ⊂ EntangledFrom EntangledBetween
-
-Instrs₁ ← ∧(
-  ⊃(Instr.Node)(Instr.Action) # Node Action ?
-  ⊙⊃(⋅∘|⊙◌)                   # Node Map Action ? Node Action Map
-  ⍜(°□ ⬚(□{})get)(⊂ ⊙□)       # insert Action
-) Instrs₀ []
-
-# idk how best to avoid duplicating here
-Instrs ← (
-  Instrs₁
-  ∧(
-    ⊙⊃(⋅∘|⊙◌) # Node Map Instrs ? Node Instrs Map
-    ⍜(°□ get)(◴ ⊂ ⊙°□)
-  ) ≡⊢Entangled ⊸get ≡⊣Entangled
-  ∧(
-    ⊙⊃(⋅∘|⊙◌) # Node Map Instrs ? Node Instrs Map
-    ⍜(°□ get)(◴ ⊂ ⊙°□)
-  ) ≡⊣Entangled ⊸get ≡⊢Entangled
-)
-
-XYs₀ ← °⊸⊢ 0_0 ≡(⋅[NaN NaN]) Indices
-
-# XY ? Action XYs
-ActionToXY ← (
-  ⍣(°Action.From    # XY Node ?
-    ⊙⊡              # _ XY ? _ Node XYs
-    +               # XY ? XY0 XY1
-  | °Action.Between # NodeA NodeB ?
-    ∩⌟⊡             # XYa XYb ? NodeA NodeB XYs
-    ÷2 +            # average
-  | °Action.Beyond  # NodeA NodeB ?
-    ∩⌟⊡             # XYa XYb ? NodeA NodeB XYs
-    + ⊸-            # XYb+(XYb-XYa) ? XYa XYb
+# A is 5,10 from B
+# C is -5,-10 from D
+# A is between B and D
+# ? Instrs
+EntangledFromBetween ← (
+  ⊃(▽ ⊸(= (⊗ Instr.Variants □"From") ⊢⍉)    # filter From instrs
+    ▽ ⊸(≠₀ ⊡₂ ⍉)                            # remove At instrs (from = 0)
+  | ▽ ⊸(= (⊗ Instr.Variants □"Between") ⊢⍉) # filter Between instrs
   )
+  ▽ ⊸≡(≍0_0/+ ⍜⍉(⊏ 4_5)) ⧅< 2 # filter for opposite indices
+  ↯ ∞_3_6 ⊞⊂                    # join Froms with Betweens
+  ?
+  ▽ ⊸≡(=₂⧻◴ ⊡[0_2 1_2 2_2 2_3])
+  ?
 )
+EntangledFromBetween Instrs₁
+get [283 630 838 819] IdxToNode
 
-# XYs ? Node Actions XYs
-Fold ← (
-  ⊙(⊸≡⌟◇ActionToXY) # _ XYs XYs ? _ Actions XYs
-  ⊙/↧               # _ XY _ ? _ XYs _
-  ⌝⊸⊡               # XYs ? Node XY XYs
-)
+# # These 2 functions should be enough to find a fixed point.
+# Instrs₂ ← ⍥(
+#   ⊂ ⊸⊃(
+#     EntangledFrom
+#   | EntangledBetween
+#   ) # Entangled Instrs ? Instrs
+#   ◴ ≡⍆ # normify
+#   ∧(
+#     # modify nodes
+#     ˜⍜(♭ ⊏1_2_3 ⍉)(
+#       ⊙°⊟       # _ E0 E1 ? _ Es
+#       ⍜(˜▽)◌ ⟜= # replace E0 with E1
+#     )
+#   )
+# ) ∞ Instrs₁
 
-XYs₁ ← ⍥(
-  ⊚ ⊸≡(≍[NaN NaN]) # Nodes XYs ? XYs
-  ⟜(˜get Instrs₁)  # Nodes Instrs _ ? Nodes _
-  ∧◇Fold           # XYs ? Nodes Instrs XYs
-) ∞ XYs₀
+# # Now that we have a fixed point, we want to add Beyond instructions.
+# Instrs₃ ← (
+#   ▽ ⊸(= (⊗ Instr.Variants □"Between") ⊢⍉) Instrs₂ # between instrs
+#   ≡(
+#     Instr.Beyond °Instr.Between
+#     ⊃(⊏ 0_2_3_1_4_5|⊏ 0_3_2_1_4_5)
+#   ) # beyondify
+#   ⊂₃ Instrs₂
+# )
 
-⊡ get {"SHOVEL"} NodeToIdx XYs₁
-⊡ get {"SJDJS"} NodeToIdx XYs₁
+# # Before finding coordinates, we want to mapify Instrs.
+# Instrs ← ⊕□ ⊸(⊡₁⍉) Instrs₂
 
-XYs ← ⍥(
-  ⊚ ⊸≡(≍[NaN NaN]) # Nodes XYs ? XYs
-  ⟜(˜get Instrs)   # Nodes Instrs _ ? Nodes _
-  # &p ⊸(˜get IdxToNode)
-  ∧◇Fold # XYs ? Nodes Instrs XYs
-) ∞ XYs₁
+# # Now we should be able to iteratively apply unstructions until we find SHOVEL and X.
+# XYs₀ ← ⍜⊢⋅0_0 ≡⋅[NaN NaN] Indices
 
-⊡ get {"RBRW"} NodeToIdx XYs
+# # XYs ? Instr XYs
+# FoldInstr ← (
+#   ◡(≍[NaN NaN] ⊡ ⊡₁) # check if XY are already set
+#   ⨬(◌
+#   | ⊸(˜⊡ (
+#         {"From" "Between" "Beyond"}
+#         ⊗ Instr.Variants
+#       ) ⊢
+#     )               # get tag
+#     ⨬(⊃(⊡₁|⊏4_5|⊡₂) # NodeA XY NodeB _ ? Instr _
+#       ⊙⊙⊸⊡          # NodeA XY XYb XYs?
+#       ⊙+            # NodeA XY XYs?
+#     | ⊃(⊡₁|⊡₂|⊡₃)   # NodeA NodeB NodeC _? Instr _
+#       ⊙⊸(∩⌟⊡)       # NodeA XYb XYc XYs ?
+#       ⊙(÷₂ +)       # NodeA XY _ ?
+#     | ⊃(⊡₁|⊡₂|⊡₃)   # NodeA NodeB NodeC _? Instr _
+#       ⊙⊸(∩⌟⊡)       # NodeA XYb XYc XYs ?
+#       ⊙(+ ⊸-)       # NodeA XY _ ?
+#     )
+#     ⌝⊸⊏
+#   )
+# )
 
-≡(&p) backget Instrs get {"TBPP" "MCCFB"} NodeToIdx
+# XYs ← ⍥(
+#   ⊚ ⊸≡(≍[NaN NaN])    # nodes we haven't discovered
+#   /◇⊂/◇⊂ ⍚(˜⊡ Instrs) # get instrs
+#   ∧FoldInstr          # Apply to XYs
+# ) ∞ XYs₀
+
+# ⊏ (get {"SHOVEL"} NodeToIdx) XYs
+# # XYs
