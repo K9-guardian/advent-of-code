@@ -8,7 +8,7 @@ Edges ← (
 )
 
 # Convert 2026 -> 1681 for adjacency matrix
-Graph ← °⊚ ⍜(♭)(⍜▽(⋅1681) ⊸(=₂₀₂₆)) /◇⊂ ⍚Edges Input
+Graph ← °⊚ ⍜♭(⍜▽(⋅1681) ⊸(=₂₀₂₆)) /◇⊂ ⍚Edges Input
 Nodes ← ◴♭⊚ Graph
 
 # Graph ? Graph
