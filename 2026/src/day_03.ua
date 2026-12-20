@@ -11,7 +11,6 @@ NumSquaresBetweenRows ← (
 ⧅< 2    # n choose 2
 ≡NumSquaresBetweenRows
 /+
-## 331
 
 # Errors if index is negative
 StrictPick ← (
@@ -32,4 +31,3 @@ EdgeFormsSquare ← (
 ▽⊸≡(⊣ />) # filter x0 < x1
 ≡EdgeFormsSquare
 /+
-## "Maximum execution time exceeded"

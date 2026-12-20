@@ -7,8 +7,6 @@ ThreeCommonIds! ← ⊏ ↙₃ ^0UniqueIdCounts UniqueIds
 
 ThreeMostCommonIds ← ThreeCommonIds!⍖
 /× ThreeMostCommonIds
-## 36376469 
 
 ThreeLeastCommonIds ← ThreeCommonIds!⍏
 /× ThreeLeastCommonIds
-## 284762202 

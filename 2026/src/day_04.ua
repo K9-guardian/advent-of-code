@@ -30,7 +30,5 @@ MinInstrLen ← (
 )
 
 /+ ≡◇MinInstrLen Input
-## 7984
 
 MinInstrLen /◇⊂ Input
-## "Maximum execution time exceeded"

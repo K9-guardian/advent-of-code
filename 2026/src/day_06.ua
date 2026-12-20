@@ -17,7 +17,6 @@ RemoveOuterEdges ← ×⊸⍉ ⍜▽↧₀ ⊸(<₄ ≡/+)
 
 Center ← ˜⊗4 ≡/+ ⍥₁₉RemoveOuterEdges Graph
 Center
-## 827
 
 # Our input is a 41x41 grid of points.
 # We're given the coordinates for 1,2,3, but this grid is shifted/flipped/rotated.
@@ -68,4 +67,3 @@ Lights ← [47_30 29_59 56_35]
 ⊸≡(≡(⊢⊚) ⊃[=₁|=₂|=₃])           # find coords for 1,2,3
 ⊢ ∩⌞⊡ ⊸(⊢⊚≡(≍⊸↻₁)) ⧋(˜-) Lights # find correct shift
 + ⊙(⊢⊚=₁₆₈₁)                    # find coordinate for 2026
-## "Maximum execution time exceeded"

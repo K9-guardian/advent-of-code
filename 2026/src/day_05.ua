@@ -7,7 +7,5 @@ Neighbors ← (
 )
 
 /+ ⍥₃(◴♭ ≡Neighbors) 0
-## 29224
 
 /+ ⍥(⍆◴♭ ≡Neighbors) ∞ 0 # sort for fixed point
-## 38184659

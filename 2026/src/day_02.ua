@@ -8,9 +8,7 @@ Part₁ ← (
 )
 
 Part₁ Input
-## 3228
 
 Input
 ⊏⍖ ⊸⊗ "oygbvr" # order by furthest distance traveled
 Part₁
-## 5443
