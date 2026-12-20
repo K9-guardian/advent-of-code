@@ -28,7 +28,7 @@ ParseResult ← ⍣(
 A ← ⬚0≡ParseExpression Input
 B ← ≡ParseResult Input
 
-Mat ← ≡⊂ A B
+Matrix ← ≡⊂ A B
 
 # Simplified Gauss-Jordan elimination.
 # Search for a pivot in every row, and then fix the rest.
@@ -43,7 +43,7 @@ GaussJordanElim ← ⍥(
   ↻₁ # rotate for the next row
 ) ⊸⧻ # repeat for every row
 
-RREF ← GaussJordanElim Mat
+RREF ← GaussJordanElim Matrix
 
-↙`2 ⊏ ⊢⊚ ⊸≡(⊡ (get "SHOVEL" NodeToIdx)) RREF
-↙`2 ⊏ ⊢⊚ ⊸≡(⊡ (get "X" NodeToIdx)) RREF
+↙¯2 ⊏ ⊢⊚ ⊸≡(⊡ (get "SHOVEL" NodeToIdx)) RREF
+↙¯2 ⊏ ⊢⊚ ⊸≡(⊡ (get "X" NodeToIdx)) RREF
