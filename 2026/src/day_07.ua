@@ -3,7 +3,7 @@ Input₀ ← &fras "input/d7.txt"
 Input ← ⊜□⊸≠@\n Input₀
 
 Nodes     ← ⊂{"root"} ◴ /◇⊂ regex "[A-Z]+" Input₀
-Indices   ← °△△ Nodes
+Indices   ← ⇡⧻Nodes
 NodeToIdx ← map Nodes Indices
 IdxToNode ← map Indices Nodes
 

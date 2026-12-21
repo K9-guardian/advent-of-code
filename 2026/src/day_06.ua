@@ -3,7 +3,7 @@ Input ← ⊜□ ⊸≠@\n &fras "input/d6.txt"
 # ? InstrManualLine
 Edges ← (
   ∩°□ °⊟ ⊜□ ⊸≠@- # StrA StrBs ?
-  ⊓(⋕)(⊜⋕ ⊸≠@,)  # A Bs ?
+  ⊓(⋕|⊜⋕ ⊸≠@,)   # A Bs ?
   ⊂ ⊸≡⇌ ≡⌞⊂      # Edges ?
 )
 
@@ -35,7 +35,7 @@ Lattice₀ ← (
   ▽⊸(≠0) ⊚ <₃ ≡/+ Graph # Corners ?
   ▽=₄₁ ⊸≡(⧻Path °⊟) ⧅₂< # OuterEdges ?
   # tuples gives us a guaranteed ordering for edges
-  ⬚0⌝⊡ [0_0 40_0 40_40 0_40] ◴ ⊂₃ ⊙◌ °⊟₄
+  ⬚0⌝⊡ [0_0 40_0 40_40 0_40] ◴ /⊂ ⊏0_2_3
 )
 Corners ← ≡⌟⊡ [0_0 40_0 40_40 0_40] Lattice₀
 
@@ -54,16 +54,16 @@ Range ← ⧋+ ≡⌟× ⇡₀ ⊃(/↥⌵-|±-|∘)
 
 # ? Index Corners Lattice
 FillPerimeter ← (
-  ⊏[0_0 1_0 1_1 0_1] ⊟ ⟜(+₄₀¯)      # create coords
-  ∩(⧈₂∘ ˜⊂⊸⊢)                       # create cycle
-  ∧(|3 ∧(|3 ⌝⊸⊡) ⊓(Range|Path) ∩°⊟) # fill lattice
+  ⊏[0_0 1_0 1_1 0_1] ⊟ ⟜(+₄₀¯) # create coords
+  ∩(⧈₂∘ ˜⊂⊸⊢)                  # create cycle
+  ∧(∧(⌝⊸⊡) ⊓(Range|Path) ∩°⊟)  # fill lattice
 )
 
 Lattice ← ⌝⊸⊡ 20_20 Center ∧FillPerimeter ⇡20 Diagonals Lattice₀
 
 Lights ← [47_30 29_59 56_35]
 
-⊂ ⊸≡⍉ ⍥₄(⊸(⇌⍉)) Lattice         # construct all flips/rotations
-⊸≡(≡(⊢⊚) ⊃[=₁|=₂|=₃])           # find coords for 1,2,3
-⊢ ∩⌞⊡ ⊸(⊢⊚≡(≍⊸↻₁)) ⧋(˜-) Lights # find correct shift
-+ ⊙(⊢⊚=₁₆₈₁)                    # find coordinate for 2026
+⊂ ⊸≡⍉ ⍥₄(⊸(⇌⍉)) Lattice        # construct all flips/rotations
+⊸≡(≡(⊢⊚) ⊃[=₁|=₂|=₃])          # find coords for 1,2,3
+⊢ ∩⌞⊡ ⊸(⊢⊚≡(≍⊸↻₁)) ≡⌞˜- Lights # find correct shift
++ ⊙(⊢⊚=₁₆₈₁)                   # find coordinate for 2026
