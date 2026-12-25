@@ -34,10 +34,10 @@ App ← +⧻Seed ÷₂ × ⊸-₁
 
 # Idx₀ ? Idx
 IdxProv ← (
-  # Idx = N(N+1)/2 + len(Seed)
-  # N = floor(-1 (+-) sqrtr(1-4(2len(Seed)-2Idx)))/2)
-  # M = floor(1 (+-) sqrtr(1-4(2len(Seed)-2Idx)))/2)
-  # IdxM = M(M+1)/2 + len(Seed)
+  # Idx = N(N-1)/2 + len(Seed)
+  # N = floor(1+((-1 (+-) sqrtr(1-4(2len(Seed)-2Idx)))/2))
+  # M = N + 1
+  # IdxM = M(M-1)/2 + len(Seed)
   # SliceDist = (IdxM-1)-Idx
   # IdxO = N + SliceDist
   ⊸≥⧻Seed
