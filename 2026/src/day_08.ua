@@ -18,31 +18,19 @@ Password ← ∧(↘₁ ˜⊂ ⊸(⇌↙)) ⇡₁-₁PasswordStart Seed
 
 PasswordStart ← +100000000000000 1344
 
-A ← 1
-B ← 1
-# C ? Idx
-C ← ˜- ∩×₂ ⧻Seed
-
-# https://www.uiua.org/tutorial/Tacit%20Code#reordering
-PosQuad ← (
-  ⊃(⊙⋅∘|⋅∘) # ? a c b
-  ÷⊃(×2|-⤙(√ -×4⊓×˙×))
-)
-
 # N ? N₀
-App ← +⧻Seed ÷₂ × ⊸-₁
+TriSum ← +⧻Seed ÷₂ × ⊸-₁
 
 # Idx₀ ? Idx
 IdxProv ← (
-  # Idx = N(N-1)/2 + len(Seed)
-  # N = floor(1+((-1 + sqrt(1-4(2len(Seed)-2Idx)))/2))
+  # IdxN = N(N-1)/2 + len(Seed)
   # M = N + 1
   # IdxM = M(M-1)/2 + len(Seed)
   # SliceDist = (IdxM-1)-Idx
   # IdxO = N + SliceDist
   ⊸≥⧻Seed
   ⨬(∘
-  | +⊃(˜-⊙⋅∘|-₁⋅∘) ⊸(⊓(-₁⊣|⊢) ⊸App ⊂ ⟜+₁ ⌊+₁ PosQuad 1 1 C)
+  | +⊃(˜-⊙⋅∘|-₁⋅∘) ⊸(⊓(-₁⊣|⊢) ⊸TriSum ⊂ ⟜+₁ ⌊+₁ °TriSum)
   )
 )
 
