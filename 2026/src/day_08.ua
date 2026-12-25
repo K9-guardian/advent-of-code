@@ -25,7 +25,7 @@ C ← ˜- ∩×₂ ⧻Seed
 
 # https://www.uiua.org/tutorial/Tacit%20Code#reordering
 PosQuad ← (
-  ⊃⊙⋅∘⋅∘ # ? a c b
+  ⊃(⊙⋅∘|⋅∘) # ? a c b
   ÷⊃(×2|-⤙(√ -×4⊓×˙×))
 )
 
