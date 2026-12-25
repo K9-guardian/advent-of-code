@@ -11,7 +11,7 @@ MinLen ← (
 # PaddedBarcode ? Len Barcode
 Pad ← (
   # PadAmt = (Len(Barcode) mod Len) - Len
-  ⊸(-⊃(∘|◿ ⊙⧻)) # PadAmt Barcode ? Len Barcode
+  ⊸(- ⟜◿ ⊙⧻) # PadAmt Barcode ? Len Barcode
   ⬚@?⌝↘         # pad barcode with question marks
 )
 

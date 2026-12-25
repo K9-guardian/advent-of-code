@@ -41,7 +41,7 @@ Corners ← ≡⌟⊡ [0_0 40_0 40_40 0_40] Lattice₀
 
 # ? Node Graph
 Inset ← (
-  ⊃(⊚⊡|⋅∘|⊙◌) # Neighbors Graph Node ?
+  ⊃(⊚⊡|⋅∘|∘) # Neighbors Graph Node ?
   ⊢▽ ⤚≠ /(▽⊸∊) ≡⌟(⊚⊡)
 )
 
