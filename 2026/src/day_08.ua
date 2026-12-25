@@ -19,7 +19,7 @@ Password ← ∧(↘₁ ˜⊂ ⊸(⇌↙)) ⇡₁-₁PasswordStart Seed
 #  (it will be reversed, so need to calculate new position).
 # From there, we should be able to find a new slice, and recurse.
 
-PasswordStart  ← +100000000000000 1344
+PasswordStart ← +100000000000000 1344
 
 A ← 1
 B ← 1
@@ -37,8 +37,8 @@ App ← +⧻Seed ÷₂ × ⊸-₁
 # Idx₀ ? Idx
 IdxProv ← (
   # Idx = N(N+1)/2 + len(Seed)
-  # N = floor(-1 (+-) sqrtr(1-4(len(Seed)-2Idx)))/2)
-  # M = floor(1 (+-) sqrtr(1-4(len(Seed)-2Idx)))/2)
+  # N = floor(-1 (+-) sqrtr(1-4(2len(Seed)-2Idx)))/2)
+  # M = floor(1 (+-) sqrtr(1-4(2len(Seed)-2Idx)))/2)
   # IdxM = M(M+1)/2 + len(Seed)
   # SliceDist = (IdxM-1)-Idx
   # IdxO = N + SliceDist
