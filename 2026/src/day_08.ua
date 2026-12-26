@@ -23,14 +23,17 @@ TriSum ← +⧻Seed ÷₂ × ⊸-₁
 
 # Idx₀ ? Idx
 IdxProv ← (
-  # IdxN = N(N-1)/2 + len(Seed)
-  # M = N + 1
-  # IdxM = M(M-1)/2 + len(Seed)
-  # SliceDist = (IdxM-1)-Idx
-  # IdxO = N + SliceDist
-  ⊸≥⧻Seed
+  ⊸≥⧻Seed # check if we can index into Seed
   ⨬(∘
-  | +⊃(˜-⊙⋅∘|-₁⋅∘) ⊸(⊓(-₁⊣|⊢) ⊸TriSum ⊂ ⟜+₁ ⌊+₁ °TriSum)
+  | ⊸(
+      °TriSum  # solve N(N-1)/2 + len(Seed) = Idx0
+      ⌊+₁      # strictly greatest next integer
+      ⊂ ⟜+₁    # [N N+1] ?
+      ⊸TriSum  # [SliceL SliceR] [N N+1] ?
+      ⊓(-₁⊣|⊢) # SliceR-1 N ?
+    )
+    ⊃(˜-⊙⋅∘|-₁⋅∘) # (SliceR-1)-Idx N-1 ? SliceR-1 N Idx
+    +
   )
 )
 
