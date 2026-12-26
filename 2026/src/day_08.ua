@@ -7,12 +7,11 @@ PasswordLength ← 16
 Password ← ∧(↘₁ ˜⊂ ⊸(⇌↙)) ⇡₁-₁PasswordStart Seed
 ↙PasswordLength Password
 
-# Okay, I think I have a strategy for figuring out the password.
-# First, we have an index we want to find X.
-# We start with figuring out the "slice" the index resides in.
+# We have an index we want to find Idx.
+# We start with figuring out the "slice" Idx resides in.
 # The "slice" is segment that gets copied and reversed.
 # We index into here with the left endpoint to find the starting point of the next slice.
-# This will be the same length, and we map X to its position in this new slice.
+# This will be the same length, and we map Idx to its position in this new slice.
 # The slice will be reversed, so we need to calculate new position.
 # From there, we should be able to find a new slice, and recurse.
 
