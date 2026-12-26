@@ -13,7 +13,7 @@ Password ← ∧(↘₁ ˜⊂ ⊸(⇌↙)) ⇡₁-₁PasswordStart Seed
 # The "slice" is segment that gets copied and reversed.
 # We index into here with the left endpoint to find the starting point of the next slice.
 # This will be the same length, and we map X to its position in this new slice.
-#  (it will be reversed, so need to calculate new position).
+# The slice will be reversed, so we need to calculate new position.
 # From there, we should be able to find a new slice, and recurse.
 
 PasswordStart ← +100000000000000 1344
