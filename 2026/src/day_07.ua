@@ -4,16 +4,15 @@ Input ← ⊜□⊸≠@\n Input₀
 
 Nodes     ← ⊂{"root"} ◴ /◇⊂ regex "[A-Z]+" Input₀
 Indices   ← ⇡⧻Nodes
-NodeToIdx ← map Nodes Indices
-IdxToNode ← map Indices Nodes
+NodeToIdx ← ˜get (map Nodes Indices)
 
 ParseExpression ← ⍣(
   °$"_ is at _" # A = XY -> A
-  °⊚ (˜get NodeToIdx) ⊙◌
+  °⊚ NodeToIdx ⊙◌
 | °$"_ is _ from _" # A = B + XY -> A - B
-  ⬚0+ ⊙¯ ∩(°⊚ ˜get NodeToIdx) ⊙◌
+  ⬚0+ ⊙¯ ∩(°⊚ NodeToIdx) ⊙◌
 | °$"_ is between _ and _" # A = (B + C)/2 -> 2A - B - C
-  ⬚0(++) ×2 ⊙∩¯ ∩₃(°⊚ ˜get NodeToIdx)
+  ⬚0(++) ×2 ⊙∩¯ ∩₃(°⊚ NodeToIdx)
 )
 
 ParseResult ← ⍣(
@@ -45,5 +44,5 @@ GaussJordanElim ← ⍥(
 
 RREF ← GaussJordanElim Matrix
 
-↙¯2 ⊏ ⊢⊚ ⊸≡(⊡ (get "SHOVEL" NodeToIdx)) RREF
-↙¯2 ⊏ ⊢⊚ ⊸≡(⊡ (get "X" NodeToIdx)) RREF
+↙¯2 ⊏ ⊢⊚ ⊸≡(⊡ (NodeToIdx "SHOVEL")) RREF
+↙¯2 ⊏ ⊢⊚ ⊸≡(⊡ (NodeToIdx "X")) RREF
