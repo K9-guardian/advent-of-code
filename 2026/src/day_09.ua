@@ -56,11 +56,7 @@ PrintTime ← /+♭ ×PosFactors ≡₁CharToMicros
 
 PrintTime Deduce Input
 
-# For part 2, it looks like we need to backtrack.
-# We want to guess a trace and then continue deducing.
-# I might be able to use path for this?
-
-# check if each "." trace can be ground
+# check if every "." trace can be ground
 Groundable ← (
   ˜⊡ ⊃(⍉ ⬚@#↻A₂|⊚⌕@.) # neighbors for all "." traces
   /↧ >₀ ≡(⧻Ground)    # unsolvable if we cannot ground a trace
