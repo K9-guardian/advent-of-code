@@ -1,41 +1,6 @@
 # Experimental!
 Input ← ⊜∘ ⊸≠@\n &fras "input/d9.txt"
 
-# Input ← [
-#   "...#.."
-#   "......"
-#   "F...F."
-#   "L..7.."
-#   "......"
-#   "...#.."
-# ]
-
-# Input ← [
-#   ".........."
-#   ".|.F..|..."
-#   "..|....-.."
-#   "...L.F-..J"
-#   "L...#...-."
-#   ".....-...|"
-#   "..7#L..|.."
-#   "|........."
-#   "..||..-.-."
-#   ".........."
-# ]
-
-# Input ← [
-#   "F7F-7F7F-7"
-#   "|||FJ||L7|"
-#   "||||FJL-J|"
-#   "|LJLJF---J"
-#   "L--7#L---7"
-#   "F--JF-7F7|"
-#   "|F7#L7||||"
-#   "|||F7|LJLJ"
-#   "|||||L---7"
-#   "LJLJL----J"
-# ]
-
 # match the order of A₂
 West  ← [1 0 0 0]
 North ← [0 1 0 0]
@@ -78,6 +43,7 @@ Ground ← memo(
 # Trace ? Neighbors
 FillDmgTrace ← memo(⨬(@.|⊢) =₁⊸⧻ Ground)
 
+# TODO: Update Deduce to return a list of edges we've added to the graph.
 Deduce ← ⍥(
   ⊃(⊚⌕@.|∘|⍉ ⬚@#↻A₂) # DmgTraceIdxs Board Neighbors ?
   ⊸(≍°△0_2)          # handle solved input
@@ -129,6 +95,7 @@ Connected ← (
   ⨬(0|=(⧻♭Nodes) +Obstrs ⧻⊢path(▽ ⊸≠¯1 ⊡|=₁) 0) # check if path covers all nodes
 )
 
+# TODO: Update Cyclic to use an existing parents/sizes/cyclic with an edge list.
 # check if board contains a cycle
 Cyclic ← (
   ◴ /⊂ ≡≡⌞(⍆⊂) ∩⌞▽ ⊃(≡(¬≍[¯1 ¯1])|°⊏) BoardToGraph # get normalized edges
@@ -151,6 +118,9 @@ Cand ← (
   ⊃(⋅∘|°□∘) ∩⌞⊡ ⊢⍏ ⊸≡◇⧻ ⍚Ground # get cand with min grounds
 )
 
+# TODO: This is really slow because we recompute the union-find every single time.
+# If we kept track of the previous union-find and got a list of new edges from Deduce,
+# we could reuse the old union-find result to prune which is probably much faster.
 ⍢(⊂ ⨬(""|≡(Deduce ⌝⊸⊡) ¤⊙⊙¤ ⊸Cand) ⊸Solveable °⊂
 | ⨬(1|¬Connected) ⊸(/↧ ≠@. ♭) ⊢
 ) [Deduce Input]
