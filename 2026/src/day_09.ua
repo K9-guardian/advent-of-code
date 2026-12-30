@@ -123,9 +123,9 @@ BoardToGraph ← (
 
 # check if board is connected
 Connected ← (
-  # i think 0,0 is guaranteed to be connected to 1,0, so we can always cut that
-  ⍜(⊏0_1)(≡⍜⊢(⋅¯1)) BoardToGraph                # cut 0,0 - 1,0
-  ⊸(±⧻path(▽ ⊸≠¯1 ⊡|=₁) 0)                      # check if we have a path from 0,0 -> 1,0
+  # i think 0 is guaranteed to be connected to 1, so we can always cut that
+  ⍜(⊏0_1)(≡⍜⊢(⋅¯1)) BoardToGraph                # cut 0-1 edge
+  ⊸(±⧻path(▽ ⊸≠¯1 ⊡|=₁) 0)                      # check if we have a path from 0 to 1
   ⨬(0|=(⧻♭Nodes) +Obstrs ⧻⊢path(▽ ⊸≠¯1 ⊡|=₁) 0) # check if path covers all nodes
 )
 
