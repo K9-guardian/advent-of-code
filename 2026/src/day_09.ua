@@ -105,7 +105,7 @@ PrintTime ← /+♭ ×PosFactors ≡₁CharToMicros
 
 DmgTraces ← ⊚⌕@. Input
 
-# PrintTime ⋅⊙◌ Deduce DmgTraces Input
+PrintTime ⋅⊙◌ Deduce DmgTraces Input
 
 # check if every "." trace can be ground
 # Groundable ? UnfilledCoords Board
@@ -178,9 +178,13 @@ Cand ← (
 Parents₀ ← ♭Nodes
 Sizes₀   ← ≡⋅1 Parents₀
 
+# the already filled traces from our input
+# we need to add these to our initial state for union find
+FilledTraces₀ ← ⊚ ¬∊".#" Input
+
 State₀ ← (
   Deduce DmgTraces Input # UnfilledCoords Board FilledCoords ?
-  ⊃{CoordsToEdges⋅⊃(⋅∘|∘)|Parents₀|Sizes₀|⊙∘}
+  ⊃{CoordsToEdges ⊂FilledTraces₀ ⋅⊃(⋅∘|∘)|Parents₀|Sizes₀|⊙∘}
 )
 
 # Parents Sizes Solveable ? Edges Parents Sizes UnfilledCoords Board
@@ -221,20 +225,4 @@ DFS ← (
   )
 )
 
-# &p◌Deduce DmgTraces Input
-
-# Connected Input
-
-# ⍜now(PrintTime °□⊡₄ °□⊢ ⍢(⊂ DFS °□°⊂|¬Solved °□⊢) {State₀})
-
-# I think the core issue is DFS doesn't work.
-# It might be possible to extend the deduction algorithm lookahead instead?
-# I'm looking at this specific situation in my input.
-# |F..
-# J..7
-# -..J
-# --7F
-# This kind of pattern seems to show up a lot.
-# It's obvious that we can't have L to the left of J, since that will force a cycle with F to 7.
-# Thus, we can deduce we must have - to the left of J.
-# I'm wondering if we can come up with enough of these lookaheads to avoid any backtracking.
+PrintTime °□⊡₄ °□⊢ ⍢(⊂ DFS °□°⊂|¬Solved °□⊢) {State₀}
