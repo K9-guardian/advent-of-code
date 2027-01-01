@@ -1,41 +1,6 @@
 # Experimental!
 Input ← ⊜∘ ⊸≠@\n &fras "input/d9.txt"
 
-# Input ← [
-#   "...#.."
-#   "......"
-#   "F...F."
-#   "L..7.."
-#   "......"
-#   "...#.."
-# ]
-
-# Input ← [
-#   ".........."
-#   ".|.F..|..."
-#   "..|....-.."
-#   "...L.F-..J"
-#   "L...#...-."
-#   ".....-...|"
-#   "..7#L..|.."
-#   "|........."
-#   "..||..-.-."
-#   ".........."
-# ]
-
-# Input ← [
-#   "F7F-7F7F-7"
-#   "|||FJ||L7|"
-#   "||||FJL-J|"
-#   "|LJLJF---J"
-#   "L--7#L---7"
-#   "F--JF-7F7|"
-#   "|F7#L7||||"
-#   "|||F7|LJLJ"
-#   "|||||L---7"
-#   "LJLJL----J"
-# ]
-
 # match the order of A₂
 West  ← [1 0 0 0]
 North ← [0 1 0 0]
@@ -60,6 +25,7 @@ CharToDir    ← ˜get (map Chars Dirs)
 DirToChar    ← ˜get (map Dirs Chars)
 CharToMicros ← ˜get (map Chars Micros)
 
+# NxN array of 0->N²
 Nodes       ← °△△Input
 CoordToNode ← ˜⊡Nodes
 
@@ -127,8 +93,7 @@ Groundable ← (
   /↧ >₀ ≡(⧻Ground)              # unsolvable if we cannot ground a trace
 )
 
-# coords of obstructions
-Obstrs ← ⊚ =@# Input
+ObstrCoords ← ⊚ =@# Input
 
 # check if board is connected
 # ? Board
@@ -142,7 +107,7 @@ Connected ← (
   ⊸(±⧻path(CoordToNeighbors|≍0_1) 0_0) # check if we have a path [0 0]->[0 1]
   ⨬(0
   | ⧻⊢path(CoordToNeighbors|≍0_1) 0_0 # get length of path
-    =(⧻♭Nodes) +⧻Obstrs               # check path visits all nodes
+    =(⧻♭Nodes) +⧻ObstrCoords          # check path visits all non-obstructions
   )
 )
 
@@ -171,12 +136,12 @@ Cand ← (
 # ? FilledCoords Board
 PendingEdges ← ◴ ≡⍆ /◇⊂ ⍚⌟CoordToEdges
 
-# state is a 4-tuple {Board PendingEdges Parents Sizes}
 # PendingEdges are the edges we've added from candidate + deductions
 # Board already has these edges, but Parents/Sizes have not been updated yet
 ~State {Parents Sizes Board PendingEdges}
 
 # board with only "#" traces
+# we need this for PendingEdges₀, as otherwise we don't include the edges provided from the input.
 Board₋₁ ← ⍜♭(⍜▽⋅@. ⊸≠@#) Input
 
 Parents₀      ← ♭Nodes
