@@ -60,7 +60,8 @@ CharToDir    ← ˜get (map Chars Dirs)
 DirToChar    ← ˜get (map Dirs Chars)
 CharToMicros ← ˜get (map Chars Micros)
 
-Nodes ← °△△Input
+Nodes       ← °△△Input
+CoordToNode ← ˜⊡Nodes
 
 # We need to iteratively "fill" in the traces.
 # Each trace is guaranteed to only have 2 connections.
@@ -71,83 +72,78 @@ Nodes ← °△△Input
 # Let's use 1 = open, 0 = blocked, NaN = unknown.
 # We only have 6 possible traces, so it's reasonable to search for them?
 
-# Traces ? Neighbors
+# ? AdjTraces
 Ground ← memo(
   ⊡ ↻₂≡˙⊟ ⇡4 CharToDir # get values for each side
   ˜▽Traces ≡⌟(/↧ ≡(↥ ⊃(=|↥ ∩(=NaN)))) CharToDir Traces
 )
 
-# Trace ? Neighbors
+# ? AdjTraces
 FillDmgTrace ← memo(⨬(@.|⊢) =₁⊸⧻ Ground)
 
-# RemainingCoords Board FilledCoords ? UnfilledCoords Board₀
+# ? Board
+DmgTraceCoords ← ⊚⌕@.
+
+# NxNx4 matrix of [east south west north] adjacent traces of every trace
+# ? Board
+AdjTraces ← ⍉ ⬚@#↻A₂
+
+# Board ? Board₀
 Deduce ← ⍥(
-  ≠₀⊸⧻ # handle empty queue
-  ⨬(∘
-  | ⊙⟜(⍉ ⬚@#↻A₂) # UnfilledCoords Board₀ Neighbors FilledCoords ? _ Board₀
-    ⟜⍜(
-      ⟜∩⌞⊡
-    | ≡(
-        ⊙⊙⊸FillDmgTrace # Coord Trace₀ Trace Neighbors ? Coord Trace₀ Neighbors
-      )
-      ⍜˜▽(⋅[¯1 ¯1]) ⊙⊸= # Coords Traces _ ? Coords₀ Traces₀ Traces _
-    )
-    ⊙⊙⊙◌            # Coords₀ Coords Board ? Coords₀ Coords Board Neighbors
-    ⤚≡≍             # Visited Coords₀ _ ? Coords₀ Coords _
-    ⊃(⊙⊙∘|⊂ ▽ ⊙⊙⋅∘) # add to accumulator
-    ▽¬              # remove visited nodes from queue
-  )
-) ∞ ⊙⊙[]
+  ⊃(DmgTraceCoords|∘|AdjTraces) # DmgTraceCoords Board AdjTraces ?
+  ⊸(=₀⧻)                        # handle solved input
+  ⨬(⍜(∩⌞⊡|≡(⋅FillDmgTrace))|⋅∘)
+) ∞
 
 PosFactors ← ⊞+ ⊃(+₁|×₁₀₀₀) ⇡⧻Input
+PrintTime  ← /+♭ ×PosFactors ≡₁CharToMicros
 
-PrintTime ← /+♭ ×PosFactors ≡₁CharToMicros
+PrintTime Deduce Input
 
-DmgTraces ← ⊚⌕@. Input
+# ? Board Board₀
+FilledCoords ← ⊚≠
 
-PrintTime ⋅⊙◌ Deduce DmgTraces Input
+# ? Coord Board
+CoordToDirs ← ˜⊏↻₂A₂ ⊚ CharToDir ⊡
+
+# ? Coord Board
+CoordToNeighbors ← (
+  ◡CoordToDirs # Dir Coord Board ?
+  ≡⌟+          # Neighbors _ ?
+  ▽ ⊸≡(/↥>₀)   # filter coords with negative idxs (for Connected)
+  ▽ ≠@. ⤚≡⌟⊡   # filter "." neighbors
+)
+
+# ? Coord Board
+CoordToEdges ← (
+  ⟜CoordToNeighbors # Coord Neighbors ?
+  ≡⌞⊂ ∩CoordToNode  # make edges
+)
 
 # check if every "." trace can be ground
-# Groundable ? UnfilledCoords Board
+# Groundable ? Board
 Groundable ← (
-  ⊡ ⊙(⍉ ⬚@#↻A₂)    # neighbors for all "." traces
-  /↧ >₀ ≡(⧻Ground) # unsolvable if we cannot ground a trace
+  ⊡ ⊃(DmgTraceCoords|AdjTraces) # neighbors for all "." traces
+  /↧ >₀ ≡(⧻Ground)              # unsolvable if we cannot ground a trace
 )
 
-Obstrs ← ⧻⊚ =@# Input
-
-# adj matrix is too slow here so using adj list
-# this is still kinda slow but this doesn't run very often
-# "." traces are treated as obstructions
-BoardToGraph ← (
-  ⊃(∘|˙⊞⊂ ⇡⧻) # Board Coords ?
-  ∩₂(/⊂)      # iterate over coords
-  ⬚¯1≡(
-    ⊸≠@. # check if we have a damaged trace
-    ⨬([]
-    | ˜⊡Nodes ≡⌟+ ˜⊏↻₂A₂ ⊚ CharToDir # Edge ? Trace Coord
-    )
-  )
-)
-
-# we need both the coords and the graph here to get the directions
-# assumes we are passing in non "." coords
-# does not output edges connecting to "." traces
-# Edges ? Coords Board
-CoordsToEdges ← (
-  ⊸(˜⊡Nodes) ⊃(∘|≡(˜⊏↻₂A₂ ⊚ CharToDir) ⊡|¤⋅∘) # Nodes Coords Dirs Board ?
-  ⊙⍚(≡(˜⊡Nodes) ▽ ≠@. ⤚≡⌟(⊡) ≡⌞+)             # get successors
-  ◴ ≡⍆ /◇⊂ ⍚(≡⊂)                              # make normalized edges
-)
+# coords of obstructions
+Obstrs ← ⊚ =@# Input
 
 # check if board is connected
-# Connected ? Board
+# ? Board
 Connected ← (
-  # ⊸&p
-  # i think 0 is guaranteed to be connected to 1, so we can always cut that
-  ⍜(⊏0_1)(≡⍜⊢(⋅¯1)) BoardToGraph                # cut 0-1 edge
-  ⊸(±⧻path(▽ ⊸≠¯1 ⊡|=₁) 0)                      # check if we have a path from 0 to 1
-  ⨬(0|=(⧻♭Nodes) +Obstrs ⧻⊢path(▽ ⊸≠¯1 ⊡|=₁) 0) # check if path covers all nodes
+  # general idea is to cut an edge AB and check all nodes are visited in a path A->B
+  # i think [0 0] is guaranteed to be connected to [0 1] so we can always cut that
+  # we know [0 0] is "F", so [0 1] is either "7" or "-"
+  # we want to transform [0 0] to "|," and [0 1] to either "|" or "L" respectively
+  ⍜(⊡0_0)(⋅@|)                         # set [0 0] to "|"
+  ⍜(⊡0_1)(⨬(⋅@L|⋅@|) ⊸=@7)             # set [0 1] to "7"->"|" or "-"->"L"
+  ⊸(±⧻path(CoordToNeighbors|≍0_1) 0_0) # check if we have a path [0 0]->[0 1]
+  ⨬(0
+  | ⧻⊢path(CoordToNeighbors|≍0_1) 0_0 # get length of path
+    =(⧻♭Nodes) +⧻Obstrs               # check path visits all nodes
+  )
 )
 
 # check if graph contains a cycle
@@ -161,68 +157,64 @@ Cyclic ← (
     ⊃(⌝⊸⊏ °⊟|⍜⊡+ ⊙⊃(⋅∘|⊡) °⊟ ⊙⋅∘) # Parents Sizes ? Edge Parents Sizes
   | ¬⋅⋅⋅∘                         # fold while acyclic
   )
+  ⊃(⋅⋅∘|⊙⊙◌) # Cyclic Parents Sizes ? Parents Sizes Cyclic
 )
 
-# pick a candidate "." trace to ground
-# UnfilledCoords CandIdx CandVals ? UnfilledCoords₀ Board
+# pick a "." trace to ground
+# CandCoord CandVals ? Board
 Cand ← (
-  ⤚⊡ ⊙(⍉ ⬚@#↻A₂)  # Neighbors UnfilledCoords ?
-  ⊢⍏ ⊸≡◇⧻ ⍚Ground # get cand with min grounds
-  ⊃(⋅↘₁|⋅⊢|°□⊢) ∩⌞↻
+  ⤚⊡ ⊃(DmgTraceCoords|AdjTraces) # AdjTraces UnfilledCoords ?
+  ⊢⍏ ⊸≡◇⧻ ⍚Ground                # get idx with min grounds
+  ⊃(⋅∘|°□∘) ∩⌞⊡                  # get coord and possible values
 )
 
-# state is a {Edges Parents Sizes UnfilledCoords Board}
-# we get edges from the initial Deduce
-# if our state is unsolvable, whole state gets dropped
+# ? FilledCoords Board
+PendingEdges ← ◴ ≡⍆ /◇⊂ ⍚⌟CoordToEdges
 
-Parents₀ ← ♭Nodes
-Sizes₀   ← ≡⋅1 Parents₀
+# state is a 4-tuple {Board PendingEdges Parents Sizes}
+# PendingEdges are the edges we've added from candidate + deductions
+# Board already has these edges, but Parents/Sizes have not been updated yet
+~State {Parents Sizes Board PendingEdges}
 
-# the already filled traces from our input
-# we need to add these to our initial state for union find
-FilledTraces₀ ← ⊚ ¬∊".#" Input
+# board with only "#" traces
+Board₋₁ ← ⍜♭(⍜▽⋅@. ⊸≠@#) Input
 
-State₀ ← (
-  Deduce DmgTraces Input # UnfilledCoords Board FilledCoords ?
-  ⊃{CoordsToEdges ⊂FilledTraces₀ ⋅⊃(⋅∘|∘)|Parents₀|Sizes₀|⊙∘}
-)
+Parents₀      ← ♭Nodes
+Sizes₀        ← ≡⋅1 Parents₀
+Board₀        ← Deduce Input
+PendingEdges₀ ← PendingEdges ⤚FilledCoords Board₀ Board₋₁
 
-# Parents Sizes Solveable ? Edges Parents Sizes UnfilledCoords Board
+State₀ ← State Parents₀ Sizes₀ (Deduce Input) PendingEdges₀
+
+# Solveable Parents Sizes ? State
 Solveable ← (
-  >₀⧻ ◡⋅⋅⋅∘ # unsolvable if we're out of unfilled coordinates
-  ⨬(⊙⊙⋅⋅⋅0
-  | Cyclic # Parents Sizes Cyclic ? Edges Parents Sizes
-    ⊙⊙(    # keep Parents and Sizes on stack
-      # ?₃
-      ⨬(Groundable|⋅⋅0) # Solveable ? Cyclic UnfilledCoords Board
-    )
+  ⊸⊃(State.PendingEdges|State.Parents|State.Sizes) # PendingEdges Parents Sizes State ?
+  Cyclic                                           # Cyclic Parents Sizes _ ?
+  ⨬(⊃(⋅⋅(Groundable State.Board)|⊙∘)               # Groundable Parents Sizes ? Parents Sizes State
+  | 0⊙⊙◌                                           # 0 Parents Sizes ?
   )
 )
 
 # check if state is solved
-# Solved ? State
+# ? State
 Solved ← (
-  °□⊡₄           # Board ?
+  State.Board    # Board ?
   ⊸(/↥ =@. ♭)    # check if we have "." traces
   ⨬(Connected|0) # check if board is connected
 )
 
-# given a state, returns a list of new states to traverse
-# empty if state is unsolvable
 # States ? State
 DFS ← (
-  ∩₅°□°⊟₅                      # Edges Parents Sizes UnfilledCoords Board ?
-  ⊃(⊃(⋅⋅∘|⊙∘) Solveable|⋅⋅⋅⊙∘) # Solveable Parents Sizes UnfilledCoords Board ?
-  ⨬(⋅⋅⋅⋅{}
+  ⊸Solveable # Solveable Parents Sizes State ?
+  ⨬(⋅⋅⋅{}
   | ⊙⊙(
-      # TODO: Add CandIdx to the FilledCoords
-      ⊸Cand           # UnfilledCoords CandIdx CandVals Board ? UnfilledCoords₀ Board
-      ⊙⤚(≡(⌝⊸⊡) ¤⊙⊙¤) # _ Boards CandIdx ? _ CandIdx CandVals Board
-      ⊙⊙⍚⌟⊂ ⍚⌞Deduce  # UnfilledCoords Boards FilledCoords ? UnfilledCoords Boards₀ CandIdx
+      State.Board                       # Board ?
+      ⊸Cand                             # CandIdx CandVals Board ?
+      ⊸(≡(Deduce ⌝⊸⊡) ¤⊙⊙¤)             # NewBoards OldBoard ?
+      ⟜(⍚⌟(PendingEdges ⤚FilledCoords)) # NewBoards PendingEdges ?
     )
-    # ? Parents Sizes UnfilledCoords Boards FilledCoords
-    ⍚⌞₂⊃{CoordsToEdges⋅⋅⋅⊃(⋅∘|∘)|∘|⋅∘|⋅⋅∘|⋅⋅⋅∘} # create new states
+    ⍚⌞₂State
   )
 )
 
-PrintTime °□⊡₄ °□⊢ ⍢(⊂ DFS °□°⊂|¬Solved °□⊢) {State₀}
+PrintTime State.Board °□⊢ ⍢(⊂ DFS °□°⊂|¬Solved °□⊢) {State₀}
